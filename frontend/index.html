@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexaReply AI Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom scrollbar for chat window */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .chat-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: #111827; 
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: #374151; 
+            border-radius: 4px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb:hover {
+            background: #4B5563; 
+        }
+        
+        .electric-glow {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans antialiased h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gray-800 border-r border-gray-700 flex flex-col">
+        <div class="p-6 flex items-center space-x-3">
+            <img src="./assests/logo.png" alt="logo" class="h-10 w-10 object-contain">
+            <h1 class="text-2xl font-bold tracking-wider text-white">
+                NexaReply <span class="text-blue-500">AI</span>
+            </h1>
+        </div>
+        
+        <nav class="flex-1 px-4 space-y-2 mt-4">
+            <a href="#" onclick="showSection('home'); return false;" id="link-home" class="flex items-center px-4 py-3 bg-blue-600 bg-opacity-20 text-blue-400 rounded-lg group transition-colors">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                Home
+            </a>
+            <a href="#" onclick="showSection('kb'); return false;" id="link-kb" class="flex items-center px-4 py-3 text-gray-400 hover:bg-gray-700 hover:text-white rounded-lg transition-colors">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                Knowledge Base
+            </a>
+            <a href="#" onclick="showSection('analytics'); return false;" id="link-analytics" class="flex items-center px-4 py-3 text-gray-400 hover:bg-gray-700 hover:text-white rounded-lg transition-colors">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                Analytics
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-gray-700">
+            <div class="flex items-center">
+                <img class="h-8 w-8 rounded-full bg-gray-600" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="Admin">
+                <div class="ml-3">
+                    <p class="text-sm font-medium text-white">Admin User</p>
+                    <p class="text-xs text-gray-500">View Profile</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col items-center p-10 overflow-auto">
+        
+        <!-- Status Badge -->
+        <div class="w-full max-w-5xl mb-10">
+            <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 flex items-center justify-between shadow-lg">
+                <div class="flex items-center space-x-4">
+                    <div class="relative flex h-4 w-4">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-4 w-4 bg-green-500"></span>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-white">AI Agent Status: <span class="text-green-400">ONLINE</span></h2>
+                        <p class="text-sm text-gray-400">Listening for customer inquiries on port 8000</p>
+                    </div>
+                </div>
+                <div class="bg-blue-900 bg-opacity-30 text-blue-400 text-xs px-3 py-1 rounded-full border border-blue-800">
+                    System v1.0
+                </div>
+            </div>
+        </div>
+
+        <!-- HOME SECTION -->
+        <section id="section-home" class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 h-full min-h-[500px]">
+            
+            <!-- Left: Train AI -->
+            <div class="bg-gray-800 rounded-2xl border border-gray-700 shadow-xl flex flex-col overflow-hidden">
+                <div class="p-6 border-b border-gray-700 bg-gray-800">
+                    <h3 class="text-lg font-semibold text-white flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                        Train Your AI
+                    </h3>
+                    <p class="text-sm text-gray-400 mt-1">Provide business context (hours, pricing, return policy).</p>
+                </div>
+                <div class="p-6 flex-1 flex flex-col">
+                    <textarea id="contextInput" class="w-full h-full bg-gray-900 border border-gray-700 rounded-xl p-4 text-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none transition-all placeholder-gray-600" placeholder="e.g. Our hours are 9 AM to 5 PM EST. Our basic plan costs $20/month."></textarea>
+                    
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="updateContext()" id="updateBtn" class="bg-blue-600 hover:bg-blue-500 text-white font-medium py-2 px-6 rounded-lg transition-colors flex items-center shadow-lg electric-glow">
+                            <span>Update Knowledge Base</span>
+                            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Test Chat -->
+            <div class="bg-gray-800 rounded-2xl border border-gray-700 shadow-xl flex flex-col overflow-hidden">
+                <div class="p-6 border-b border-gray-700 bg-gray-800 flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-white flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                        Test Chat
+                    </h3>
+                    <button onclick="clearChat()" class="text-xs text-gray-500 hover:text-white hover:underline">Clear</button>
+                </div>
+                
+                <!-- Chat History -->
+                <div id="chatHistory" class="flex-1 bg-gray-900 p-4 overflow-y-auto chat-scroll space-y-4">
+                    <!-- Bot Welcome Message -->
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-xs">AI</div>
+                        <div class="ml-3 bg-gray-700 p-3 rounded-lg rounded-tl-none text-sm text-gray-200">
+                            Hello! I'm NexaReply AI. Ask me about bookings, hours, or services to test my new capabilities.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="p-4 bg-gray-800 border-t border-gray-700">
+                    <div class="flex items-center space-x-2">
+                        <input type="text" id="chatInput" onkeypress="handleEnter(event)" class="flex-1 bg-gray-900 border border-gray-700 text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-600" placeholder="Type a message...">
+                        <button onclick="sendMessage()" class="bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-lg transition-colors">
+                            <svg class="w-5 h-5 transform rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- KNOWLEDGE BASE SECTION -->
+        <section id="section-kb" class="w-full max-w-5xl hidden flex-col gap-6">
+            <h2 class="text-2xl font-bold text-white mb-4">Current Knowledge Base</h2>
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                <p class="text-gray-400 mb-2 text-sm uppercase font-semibold">Live Training Context</p>
+                <div id="kb-display" class="bg-gray-900 p-4 rounded-lg text-gray-300 font-mono whitespace-pre-wrap min-h-[120px]">
+                    Loading context...
+                </div>
+            </div>
+            <div class="bg-blue-900 bg-opacity-20 p-6 rounded-xl border border-blue-800">
+                <h3 class="text-lg font-semibold text-blue-400 mb-2">How to update this?</h3>
+                <p class="text-gray-300">
+                    Return to the <strong>Home</strong> tab and use the "Train Your AI" form to refresh these answers.
+                    NexaReply AI uses that content to respond to pricing, hours, policy, and service questions.
+                </p>
+            </div>
+        </section>
+
+        <!-- ANALYTICS SECTION -->
+        <section id="section-analytics" class="w-full max-w-5xl hidden flex-col gap-6">
+            <h2 class="text-2xl font-bold text-white mb-4">Performance Analytics</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                    <p class="text-sm text-gray-400">Total Interactions</p>
+                    <p id="stat-messages" class="text-3xl font-bold text-white mt-2">0</p>
+                    <div class="mt-4 text-xs text-green-400 flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        Updated live from conversations
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                    <p class="text-sm text-gray-400">Leads Captured</p>
+                    <p id="stat-leads" class="text-3xl font-bold text-blue-400 mt-2">0</p>
+                    <div class="mt-4 text-xs text-blue-400 flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        Prospects saved for follow-up
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                    <p class="text-sm text-gray-400">Knowledge Size</p>
+                    <p id="stat-context" class="text-3xl font-bold text-green-400 mt-2">0 chars</p>
+                    <div class="mt-4 text-xs text-gray-500">
+                        Length of active business context
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+                <div class="p-6 border-b border-gray-700">
+                    <h3 class="text-lg font-semibold text-white">Recent Leads</h3>
+                </div>
+                <div class="p-6">
+                    <ul id="leads-list" class="space-y-3">
+                        <li class="p-3 bg-gray-900 rounded-lg text-gray-400 text-sm italic">No leads captured yet.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const API_URL = "http://localhost:8000";
+        const SECTIONS = ["home", "kb", "analytics"];
+
+        checkBackendStatus();
+
+        async function checkBackendStatus() {
+            try {
+                const response = await fetch(`${API_URL}/`);
+                if (response.ok) {
+                    console.log("Backend is Online");
+                }
+            } catch (error) {
+                console.log("Backend might be offline or sleeping");
+            }
+        }
+
+        function sectionVisible(id) {
+            const section = document.getElementById(`section-${id}`);
+            return section && !section.classList.contains('hidden');
+        }
+
+        // --- NAVIGATION & DATA FETCHING ---
+        function showSection(sectionId) {
+            SECTIONS.forEach((id) => {
+                const section = document.getElementById(`section-${id}`);
+                const link = document.getElementById(`link-${id}`);
+                if (!section || !link) {
+                    return;
+                }
+
+                const isActive = id === sectionId;
+
+                if (isActive) {
+                    section.classList.remove('hidden');
+                    if (id === 'home') {
+                        section.classList.add('grid');
+                        section.classList.remove('flex');
+                    } else {
+                        section.classList.add('flex');
+                        section.classList.remove('grid');
+                    }
+
+                    link.classList.remove('text-gray-400', 'hover:bg-gray-700', 'hover:text-white');
+                    link.classList.add('bg-blue-600', 'bg-opacity-20', 'text-blue-400');
+                } else {
+                    section.classList.add('hidden');
+                    section.classList.remove('grid', 'flex');
+
+                    link.classList.add('text-gray-400', 'hover:bg-gray-700', 'hover:text-white');
+                    link.classList.remove('bg-blue-600', 'bg-opacity-20', 'text-blue-400');
+                }
+            });
+
+            if (sectionId === 'kb') {
+                fetchKB();
+            }
+            if (sectionId === 'analytics') {
+                fetchAnalytics();
+            }
+        }
+
+        async function fetchKB() {
+            try {
+                const res = await fetch(`${API_URL}/context`);
+                const data = await res.json();
+                document.getElementById('kb-display').innerText = data.context || "No business context loaded yet.";
+            } catch (error) {
+                document.getElementById('kb-display').innerText = "Error fetching context.";
+            }
+        }
+
+        async function fetchAnalytics() {
+            try {
+                const res = await fetch(`${API_URL}/analytics`);
+                const data = await res.json();
+
+                document.getElementById('stat-messages').innerText = data.messages_processed;
+                document.getElementById('stat-leads').innerText = data.leads_captured;
+                document.getElementById('stat-context').innerText = `${data.context_length} chars`;
+
+                const leadsList = document.getElementById('leads-list');
+                leadsList.innerHTML = '';
+                const leads = Array.isArray(data.leads_list) ? [...data.leads_list].reverse() : [];
+
+                if (leads.length) {
+                    leads.forEach((lead) => {
+                        const li = document.createElement('li');
+                        li.className = 'p-3 bg-gray-900 rounded-lg text-white text-sm border-l-4 border-blue-500';
+                        li.textContent = lead;
+                        leadsList.appendChild(li);
+                    });
+                } else {
+                    leadsList.innerHTML = '<li class="p-3 bg-gray-900 rounded-lg text-gray-400 text-sm italic">No leads captured yet.</li>';
+                }
+            } catch (error) {
+                console.error("Analytics fetch failed", error);
+                document.getElementById('stat-messages').innerText = 'N/A';
+                document.getElementById('stat-leads').innerText = 'N/A';
+                document.getElementById('stat-context').innerText = 'N/A';
+                document.getElementById('leads-list').innerHTML = '<li class="p-3 bg-gray-900 rounded-lg text-red-400 text-sm">Unable to load analytics. Check the backend.</li>';
+            }
+        }
+
+        // Update Context Function
+        async function updateContext() {
+            const contextInput = document.getElementById('contextInput');
+            const updateBtn = document.getElementById('updateBtn');
+            const originalBtnText = updateBtn.innerHTML;
+            const text = contextInput.value.trim();
+
+            if (!text) {
+                alert("Please enter some context first.");
+                return;
+            }
+
+            updateBtn.disabled = true;
+            updateBtn.innerHTML = `<span>Updating...</span>`;
+
+            try {
+                const response = await fetch(`${API_URL}/update-context`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ context: text })
+                });
+
+                if (response.ok) {
+                    showToast("Knowledge Base Updated Successfully!", "success");
+                    if (sectionVisible('kb')) {
+                        fetchKB();
+                    }
+                } else {
+                    showToast("Error updating context", "error");
+                }
+
+            } catch (error) {
+                console.error("Error:", error);
+                showToast("Connection Failed. Is the backend running?", "error");
+            } finally {
+                updateBtn.disabled = false;
+                updateBtn.innerHTML = originalBtnText;
+            }
+        }
+
+        // Chat Function
+        async function sendMessage() {
+            const chatInput = document.getElementById('chatInput');
+            const message = chatInput.value.trim();
+
+            if (!message) {
+                return;
+            }
+
+            addMessageToChat('user', message);
+            chatInput.value = '';
+
+            try {
+                const response = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message })
+                });
+
+                const data = await response.json();
+                addMessageToChat('bot', data.response);
+
+                if (sectionVisible('analytics')) {
+                    fetchAnalytics();
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                addMessageToChat('bot', "Error: Could not connect to the AI agent.");
+            }
+        }
+
+        function addMessageToChat(sender, text) {
+            const history = document.getElementById('chatHistory');
+            const isUser = sender === 'user';
+
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex items-start ${isUser ? 'justify-end' : ''}`;
+
+            const bubble = document.createElement('div');
+            bubble.className = `${isUser ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-gray-700 text-gray-200 rounded-tl-none'} p-3 rounded-lg text-sm max-w-[80%] break-words shadow-sm`;
+            bubble.textContent = text;
+
+            if (isUser) {
+                wrapper.appendChild(bubble);
+                wrapper.appendChild(createAvatar('user'));
+            } else {
+                wrapper.appendChild(createAvatar('bot'));
+                wrapper.appendChild(bubble);
+            }
+
+            history.appendChild(wrapper);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function createAvatar(type) {
+            const div = document.createElement('div');
+            const baseClass = 'flex-shrink-0 h-8 w-8 rounded-full flex items-center justify-center text-white font-bold text-xs';
+            if (type === 'user') {
+                div.className = `${baseClass} bg-gray-500 order-2 ml-3`;
+                div.textContent = 'U';
+            } else {
+                div.className = `${baseClass} bg-blue-600 mr-3`;
+                div.textContent = 'AI';
+            }
+            return div;
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function clearChat() {
+            const history = document.getElementById('chatHistory');
+            history.innerHTML = '';
+            addMessageToChat('bot', 'Chat cleared. Ready for new tests!');
+
+            if (sectionVisible('analytics')) {
+                fetchAnalytics();
+            }
+        }
+
+        // Simple Toast Notification
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-600' : 'bg-red-600';
+            toast.className = `fixed bottom-5 right-5 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg flex items-center transform transition-all duration-300 translate-y-20 opacity-0`;
+            toast.innerHTML = `<span class="font-medium">${message}</span>`;
+
+            document.body.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-20', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('home');
+            fetchKB();
+        });
+    </script>
+</body>
+</html>
